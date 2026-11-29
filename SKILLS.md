@@ -1,7 +1,7 @@
-# SKILLS: adding to the Axon Atlas
+# SKILLS: adding to the NEXUS-3D
 
 This file is the playbook for anyone adding to the viewer, people and AI coding agents alike. A copy that
-Claude Code loads automatically lives in `.claude/skills/axon-atlas-contribute/SKILL.md`. Keep the two the same.
+Claude Code loads automatically lives in `.claude/skills/nexus-3d-contribute/SKILL.md`. Keep the two the same.
 
 ## Ground rules
 

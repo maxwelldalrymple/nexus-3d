@@ -1,4 +1,4 @@
-# Axon Atlas: design notes
+# NEXUS-3D: design notes
 
 > Taken from the SPARC lab notebook (where the viewer started, as the "Spatial Neural Inspection Tool").
 > File names are as they were then: `viewer/*.js` are now in `viewer/js/`, `style.css` in `viewer/css/`, and

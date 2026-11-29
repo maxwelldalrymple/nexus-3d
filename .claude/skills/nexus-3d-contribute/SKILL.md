@@ -1,12 +1,12 @@
 ---
-name: axon-atlas-contribute
-description: How to add features to Axon Atlas, the 3D viewer for SPARC runs (spiking neurons moving in 3D). Covers the ground rules, recipes for overlays, panels and server endpoints, and the checks before a pull request. Use whenever changing anything in viewer/ or serve.py.
+name: nexus-3d-contribute
+description: How to add features to NEXUS-3D, the 3D viewer for SPARC runs (spiking neurons moving in 3D). Covers the ground rules, recipes for overlays, panels and server endpoints, and the checks before a pull request. Use whenever changing anything in viewer/ or serve.py.
 ---
 
-# SKILLS: adding to the Axon Atlas
+# SKILLS: adding to the NEXUS-3D
 
 This file is the playbook for anyone adding to the viewer, people and AI coding agents alike. A copy that
-Claude Code loads automatically lives in `.claude/skills/axon-atlas-contribute/SKILL.md`. Keep the two the same.
+Claude Code loads automatically lives in `.claude/skills/nexus-3d-contribute/SKILL.md`. Keep the two the same.
 
 ## Ground rules
 

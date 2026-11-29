@@ -1,6 +1,6 @@
-# Axon Atlas
+# NEXUS-3D
 
-**Axon Atlas** is a 3D browser viewer for neural networks whose neurons live and move in space (formerly the
+**NEXUS-3D** (**N**etwork **EX**plorer for **U**nified **S**patial models, in 3D) is a 3D browser viewer for neural networks whose neurons live and move in space (formerly the
 "Spatial Neural Inspection Tool"). It plays back runs recorded by
 [SPARC](../SPARC) (a spiking network whose neurons move with physics, rewire and learn), so you can watch every
 neuron, connection, spike, collision and learning step, frame by frame and tick by tick.
@@ -13,11 +13,11 @@ checkout, saves your layouts and can ask SPARC to build new runs.
 
 ```bash
 # 1. get both repos side by side
-git clone <this repo> axon-atlas
+git clone <this repo> nexus-3d
 git clone <the SPARC repo> SPARC          # then follow SPARC's README to set it up and record a run
 
 # 2. start the viewer (Python 3.10+, nothing to install)
-cd axon-atlas
+cd nexus-3d
 python serve.py                           # looks for ../SPARC
 python serve.py --sparc /path/to/SPARC    # or point it anywhere (also: SPARC_HOME=/path/to/SPARC)
 python serve.py --port 8771               # default port 8770 (also: SPARC_PORT)
@@ -36,7 +36,7 @@ cd ../SPARC
 
 ```
 README.md           this file
-SKILLS.md           how to add to Axon Atlas (for people and for AI coding agents)
+SKILLS.md           how to add to NEXUS-3D (for people and for AI coding agents)
 serve.py            local server: /viewer/ (this repo), /runs/ (the SPARC checkout), /api/layouts, /api/run
 viewer/
   index.html        the page: panels, controls, tooltips (data-tip), three.js import map

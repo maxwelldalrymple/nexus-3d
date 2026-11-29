@@ -1,4 +1,4 @@
-"""Axon Atlas: local server for the 3D viewer.
+"""NEXUS-3D: local server for the 3D viewer.
 
     python serve.py                          # SPARC checkout next to this one (../SPARC)
     python serve.py --sparc /path/to/SPARC   # or SPARC_HOME=/path/to/SPARC python serve.py
@@ -270,7 +270,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     global SPARC_HOME
-    parser = argparse.ArgumentParser(description="Axon Atlas server")
+    parser = argparse.ArgumentParser(description="NEXUS-3D server")
     parser.add_argument("--sparc", type=Path, default=SPARC_HOME, help="SPARC checkout whose runs/ to show")
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args()
