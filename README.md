@@ -129,3 +129,7 @@ python -m pytest -q tests      # needs pytest; no SPARC checkout required
 ## Contributing
 
 See [SKILLS.md](SKILLS.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
