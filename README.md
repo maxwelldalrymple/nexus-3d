@@ -1,10 +1,11 @@
 # NEXUS-3D
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="NEXUS-3D demo: a 60-second tour of the viewer" width="800"></a>
-  <br><sub>A 60-second tour: orbit and zoom, play a training run, watch neurons fire tick by tick, force arrows,
-  collisions and rewiring, the input image and answers, and the side panels.
-  <a href="docs/demo.mp4">Watch the full-quality video</a>.</sub>
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="NEXUS-3D demo: highlights of every feature" width="960"></a>
+  <br><sub><b>Highlights of every feature.</b> <a href="docs/demo.mp4">Watch the full 3½-minute tour in 1080p</a>:
+  the space and camera, playback and timeline, connections, firing tick by tick, rewiring, force arrows and collisions,
+  the View panel, slicing, hiding and colouring nodes, custom connection groups, building and training a network,
+  and Layouts with two runs side by side.</sub>
 </p>
 
 **NEXUS-3D** (**N**etwork **EX**plorer for **U**nified **S**patial models, in 3D) is a 3D browser viewer for neural networks whose neurons live and move in space (formerly the
@@ -52,7 +53,7 @@ viewer/
 layouts/            saved layouts (JSON): boxes, their runs, every setting, the camera
 docs/DESIGN.md      design notes: why three.js, the panel layout and colours, the Vector space panel
 docs/demo.mp4, demo.gif   the demo video at the top of this README
-tools/record_demo.py  re-records that demo (scripted tour, Playwright + Chrome, then ffmpeg)
+tools/record_demo.py, make_gif.py   re-record that demo (scripted tour, Playwright + Chrome) and cut the GIF (ffmpeg)
 tests/              pytest tests for the server (request checking, layouts, path mapping)
 .claude/skills/     the SKILLS.md playbook as a Claude Code skill
 ```
