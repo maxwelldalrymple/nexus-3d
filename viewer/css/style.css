@@ -41,6 +41,7 @@ html, body {
 
 #topbar {
   position: fixed;
+  z-index: 8; /* above the side panels and dashboard, so its menus open on top of them (tooltips stay above at 10) */
   top: var(--gap);
   left: var(--gap);
   right: var(--gap);
@@ -97,6 +98,7 @@ html, body {
   background: #141822; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 .menu-panel[hidden] { display: none; }
+#layouts-panel { left: auto; right: 0; } /* the button sits at the right: open leftward, inside the window */
 #settings-panel { width: 260px; gap: 4px; }
 #layout-name { flex: 1; min-width: 0; background: var(--raised); color: var(--text); border: 1px solid var(--border);
   border-radius: 7px; padding: 5px 8px; font: inherit; cursor: text; }
