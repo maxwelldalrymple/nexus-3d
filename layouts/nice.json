@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "saved": "2026-11-02T06:30:24.153Z",
+ "focused": false,
+ "selected": 0,
+ "camera": {
+  "position": [
+   1830.6067406551083,
+   1318.0311889671443,
+   1979.8342223764298
+  ],
+  "target": [
+   500.00000000000006,
+   500.00000000000006,
+   500.00000000000006
+  ]
+ },
+ "boxes": [
+  {
+   "row": 0,
+   "col": 0,
+   "level": 0,
+   "run": "mnist",
+   "settings": {
+    "size-by-mass": true,
+    "show-image": false,
+    "show-image-caption": false,
+    "show-outputs": false,
+    "show-exposed": true,
+    "show-hidden": true,
+    "show-labels": true,
+    "show-output-labels": true,
+    "show-edges": false,
+    "show-firing": false,
+    "show-new-links": false,
+    "show-pruned-links": false,
+    "show-rewire-nodes": false,
+    "show-resultants": false,
+    "arrow-scheme": "viridis",
+    "show-flashes": false,
+    "cc-show": "both",
+    "cc-colour": "off",
+    "cc-distances": true,
+    "hn-mode": "only",
+    "speed": "1"
+   },
+   "panel": {
+    "groups": [
+     []
+    ],
+    "colors": [],
+    "active": 0
+   },
+   "hide": {
+    "picks": []
+   },
+   "time": 625,
+   "playing": false,
+   "edgesShown": 5307
+  },
+  {
+   "row": 0,
+   "col": 1,
+   "level": 0,
+   "run": "mnist",
+   "settings": {
+    "size-by-mass": true,
+    "show-image": false,
+    "show-image-caption": false,
+    "show-outputs": false,
+    "show-exposed": true,
+    "show-hidden": true,
+    "show-labels": true,
+    "show-output-labels": true,
+    "show-edges": false,
+    "show-firing": false,
+    "show-new-links": false,
+    "show-pruned-links": false,
+    "show-rewire-nodes": false,
+    "show-resultants": false,
+    "arrow-scheme": "viridis",
+    "show-flashes": false,
+    "cc-show": "both",
+    "cc-colour": "off",
+    "cc-distances": true,
+    "hn-mode": "only",
+    "speed": "1"
+   },
+   "panel": null,
+   "hide": null,
+   "time": 0,
+   "playing": true,
+   "edgesShown": 0
+  }
+ ],
+ "name": "nice"
+}

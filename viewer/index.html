@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axon Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<!-- Every control gets a data-tip: hover (or keyboard focus) shows it. Add one to each new setting. -->
+<body class="no-focus">
+  <script>
+    // Opened as a plain file (or as a copy in an editor preview), the browser blocks the runs and the
+    // viewer's own scripts and styles, so the page can't work. Point to the running viewer instead
+    // (started with: python serve.py).
+    if (!location.protocol.startsWith("http")) {
+      const live = "http://localhost:8765/viewer/";
+      if (location.protocol === "file:") location.replace(live);
+      document.addEventListener("DOMContentLoaded", () => {
+        document.body.innerHTML =
+          `<div style="font:15px/1.5 -apple-system,sans-serif;color:#e6e8ee;background:#0b0d12;position:fixed;inset:0;` +
+          `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px">` +
+          `<strong>Axon Atlas</strong><span>This is a copy of the page outside the viewer's server, so it can't load.</span>` +
+          `<a href="${live}" style="color:#6aa8ff">Open the live viewer: ${live}</a></div>`;
+      });
+    }
+  </script>
+  <div id="scene"></div>
+
+  <header id="topbar">
+    <button id="toggle-sidebar" class="icon-btn" hidden data-tip="Show or hide the controls.">☰</button>
+    <div class="brand" data-tip="Axon Atlas: plays back recorded runs so you can see inside a network. The model it shows is SPARC-dev-1 (Spatial Physics-driven Adaptive-spiking Rewiring Circuit).">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 7.2v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 12l8.5-4.8M12 12v9.5M12 12 3.5 7.2"/><circle cx="12" cy="12" r="1.7"/></svg>
+      <div><div class="title">Axon Atlas</div><div class="subtitle">SPARC-dev-1 · MNIST digits</div></div>
+    </div>
+    <div class="box-context">
+      <span id="box-label" class="box-chip" data-tip="Which box the menu, timeline and charts are showing. Click another box in the scene to switch."></span>
+      <label class="run-pick" data-tip="Which recorded run the selected box plays. Runs are saved in the runs folder by the Python scripts. Click a box in the scene to select it; click a dashed + box to add another one there."><span class="muted">Run</span> <select id="run"></select></label>
+      <span id="stats" data-tip="Size of this run: how many nodes (and, for lifelike runs, how many are inhibitory: drawn in a darker shade, they quieten every neuron they connect to), how many connections between them, and how many recorded frames."></span>
+      <button id="remove-box" class="tb-btn quiet" hidden data-tip="Remove the selected box from the space."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove</button>
+    </div>
+    <div class="tb-actions">
+      <button id="frame-all" class="tb-btn" data-tip="Turn the camera to take in every box. Double-click a box to turn around that one instead."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>View all</button>
+      <div id="layouts-menu" class="menu">
+        <button id="layouts-btn" class="tb-btn" data-tip="Save everything as it is now (every box, its run and all its settings, where each is in time, the camera) under a name, or load a saved layout back. Saved as files in the project's layouts folder."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Layouts</button>
+      <div id="layouts-panel" class="menu-panel" hidden>
+        <div class="cc-entry">
+          <input id="layout-name" type="text" placeholder="Name this layout" autocomplete="off" aria-label="Layout name">
+          <button id="layout-save" class="primary">Save</button>
+        </div>
+        <div id="layout-status" class="muted"></div>
+        <div id="layout-list"></div>
+      </div>
+    </div>
+      </div>
+      <button id="reset-space" class="tb-btn" data-tip="Start over: every box and its settings are cleared and you're back to the starting view (one box with the first run). Saved layouts are kept."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset</button>
+    <div id="settings-menu" class="menu" hidden> <!-- settings for every box: none yet -->
+      <button id="settings-btn" data-tip="Settings for the whole space: they apply to every box at once.">Settings</button>
+      <div id="settings-panel" class="menu-panel" hidden>
+        <div class="card-label">Global settings · every box</div>
+      </div>
+    </div>
+      <button id="toggle-dashboard" class="tb-btn icon-only" data-tip="Show or hide the charts."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+    </div>
+  </header>
+
+  <nav id="rail" aria-label="Settings"></nav>
+  <aside id="sidebar" class="side">
+    <div id="panel-head"><div><h3></h3><p></p></div><button class="icon" data-tip="Close this panel.">×</button></div>
+    <details class="section" open>
+      <summary data-tip="What's drawn in the scene.">View</summary>
+      <div class="section-body">
+        <label class="switch" data-tip="Size each node by its mass: the size of its bias measured against its layer's starting bias range (abs(bias) / range, so negative biases count the same as positive, and every layer has the same mix of light and heavy nodes). Bigger = heavier. Sizes are relative to the heaviest node. Output nodes always have mass 1 and keep one size. Shortcut: M."><input id="size-by-mass" type="checkbox" checked><span>Size by mass</span></label>
+        <label class="switch" data-tip="Show or hide the input image: the MNIST digit the network is looking at, filling the left wall of the box beside the first layer. Each grid cell is one pixel (28 x 28 = 784 pixels); brighter = more ink. Shortcut: I."><input id="show-image" type="checkbox"><span>Input image</span></label>
+        <label class="switch" data-tip="Show the caption above the input image (e.g. &quot;Input: digit 5&quot;). Off by default."><input id="show-image-caption" type="checkbox"><span>Image caption</span></label>
+        <label class="switch" data-tip="Show or hide the output row: one fixed node per answer (0-9 for digits, 11 organs for the CT scans), glued to the right wall. They never move, and every node of the last layer connects to each of them, so you can see which answer the network leans toward. Shortcut: O."><input id="show-outputs" type="checkbox"><span>Answer row</span></label>
+        <label class="switch" data-tip="Show or hide the exposed-layer nodes (blue): the first layer, fed by the image, and the last, feeding the answer row. Their connections and names hide with them."><input id="show-exposed" type="checkbox" checked><span>Exposed nodes</span></label>
+        <label class="switch" data-tip="Show or hide the hidden-layer nodes (red): the layers in between. Their connections and names hide with them."><input id="show-hidden" type="checkbox" checked><span>Hidden nodes</span></label>
+        <label class="switch" data-tip="Show or hide the network nodes' names: E (exposed) or H (hidden), then letters for its place in the layer and the layer number, e.g. EA0, HB2. Shortcut: L."><input id="show-labels" type="checkbox"><span>Node names</span></label>
+        <label class="switch" data-tip="Show or hide the output nodes' names (0-9, the answers), separately from the other labels. Only visible while Output nodes is on. Shortcut: U."><input id="show-output-labels" type="checkbox" checked><span>Answer names</span></label>
+        <label class="switch" data-tip="A label floating above this box with the model it holds and the run's name, e.g. SPARC-dev-1 · mnist."><input id="show-box-label" type="checkbox"><span>Box label</span></label>
+        <label class="switch" data-tip="The box's outline: its edges, and the red face where the image comes in when you're inside it. Off: just the network, floating."><input id="show-box-outline" type="checkbox" checked><span>Box outline</span></label>
+        <label class="switch" data-tip="The selected cell's own X, Y and Z axes at its origin corner (the low corner of the box), in the axis gizmo's colours; they turn with the cell."><input id="show-axes-marker" type="checkbox" checked><span>Axes at the corner</span></label>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary data-tip="The network's connections.">Connections</summary>
+      <div class="section-body">
+        <label class="switch" data-tip="Show or hide all connection lines. Warm = positive weight, cool = negative, brighter = stronger. Shortcut: C."><input id="show-edges" type="checkbox"><span>Show connections</span></label>
+        <label class="slider" data-tip="How many connections to draw, strongest first (ranked by the size of their weight). Lower it to cut through the clutter on big networks."><span>Strongest</span>
+          <input id="edges" type="range" min="0" max="1000" value="1000" step="1" aria-label="Connections shown">
+          <span id="edges-label" class="num"></span></label>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary data-tip="Spiking runs: neurons charging and firing.">Neurons</summary>
+      <div class="section-body">
+        <label class="switch" data-tip="Spiking runs: show the neurons' action potentials as the run plays. Each frame's forward pass takes 30 ticks; with Firing on, Play steps through them: a neuron heats toward orange as its charge builds toward its threshold, turns bright yellow with a burst of glow on the tick it fires (all or none), then resets and charges again. Pause freezes it. Shortcut: F."><input id="show-firing" type="checkbox"><span>Firing</span></label>
+        <label class="slider ticks" data-tip="Where the timeline is inside the current frame. Each frame the network looks at the image once (one forward pass) over this many ticks: neurons charge and fire across them. With Firing on, Play steps through every tick and then on to the next frame; Pause freezes it. Drag (or press , and .) to step through ticks while paused."><span>Tick</span>
+          <input id="tick" type="range" min="0" max="0" value="0" step="1" aria-label="Tick">
+          <span id="tick-label" class="num">–</span></label>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary data-tip="The network rewiring itself: firing neurons grow new connections, unused ones are pruned. Pick which parts to show.">Rewiring</summary>
+      <div class="section-body">
+        <label class="switch" data-tip="New connections (grown by firing neurons, or made by a collision) as white lines, fading to grey over 30 frames. Shown even when Show connections is off. Shortcut: N."><input id="show-new-links" type="checkbox"><span>New links</span></label>
+        <label class="switch" data-tip="Pruned connections (removed for carrying almost no signal) flash red and fade out over 30 frames. Shortcut: P."><input id="show-pruned-links" type="checkbox"><span>Pruned links</span></label>
+        <label class="switch" data-tip="Colour nodes by rewiring, and only that: gold = growing new connections (brighter the more steadily it grows; steady growers turn shiny gold metal), orchid = connections being pruned (brighter the more), dark grey = neither. Based on the last ~90 frames, fading in and out smoothly. The output row keeps its colours. Shortcut: G."><input id="show-rewire-nodes" type="checkbox"><span>Gold / orchid nodes</span></label>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary data-tip="Forces and collisions moving the nodes.">Physics</summary>
+      <div class="section-body">
+        <label class="switch" data-tip="Show each node's resultant vector: the sum of every connection's pull on it (pull strength = size of the connection's weight). The arrow points where the node moves next; longer = stronger pull (against this frame's strongest node, or one scale for the whole run: see Arrow length). Colour and arrowhead size = how fast the node is actually moving (pull divided by mass), slow to fast along the Arrow colours scheme (log scale, this frame); bigger head = faster. Only for runs that record resultants. Shortcut: V."><input id="show-resultants" type="checkbox"><span>Force arrows</span></label>
+        <label class="field" data-tip="Colour scheme for the resultant arrows, from the slowest moving node (left end of the bar) to the fastest (right end). Pick whichever makes fast and slow easiest to tell apart."><span>Arrow colours</span>
+          <select id="arrow-scheme"></select></label>
+        <span id="arrow-legend" class="legend" aria-hidden="true"></span>
+        <label class="field" data-tip="How long an arrow is. Relative: against the strongest pull in this frame, so the longest arrow is always the strongest node now, but lengths can't be compared between frames (one big outlier shrinks every other arrow). Absolute: one scale for the whole run, so a longer arrow is a stronger pull in any frame; set so 99% of the run's arrows fit, the rare stronger ones are drawn at the longest length."><span>Arrow length</span>
+          <select id="arrow-length" data-box-setting><option value="relative">Relative (this frame)</option><option value="absolute">Absolute (whole run)</option></select></label>
+        <label class="switch" data-tip="Flash at the exact point where two nodes hit each other. Each flash grows and fades over a few frames. Only for runs with collision physics. Shortcut: K."><input id="show-flashes" type="checkbox"><span>Collision flashes</span></label>
+      </div>
+    </details>
+
+    <details class="section" id="clip-panel">
+      <summary data-tip="Cut the box down to look at one part of it. Nodes are never squashed: the box simply cuts through them, so a node on the edge shows only the part inside. Take one size to 0 for a cross-section (the other two then stay at least 1 unit, so the box never vanishes).">Box size</summary>
+      <div class="section-body">
+        <label class="slider" data-tip="Width of the box along x (from the image wall to the answer row): 0 is a cross-section, the middle is the whole box, and past the middle stretches it up to twice as wide (for viewing only: neurons spread out but keep their size)."><span class="axis-name">Width</span>
+          <input id="clip-size-x" type="range" min="0" max="2000" value="1000" step="1" data-box-setting>
+          <span id="clip-size-x-label" class="num"></span></label>
+        <label class="slider" data-tip="Where the width window sits along the box (only matters once it's smaller than the box).">
+          <span class="axis-name muted">at</span>
+          <input id="clip-pos-x" type="range" min="0" max="1000" value="500" step="1" data-box-setting>
+          <span id="clip-pos-x-label" class="num"></span></label>
+        <label class="slider" data-tip="Height of the box along y: 0 is a cross-section, the middle is the whole box, and past the middle stretches it up to twice as wide (for viewing only: neurons spread out but keep their size)."><span class="axis-name">Height</span>
+          <input id="clip-size-y" type="range" min="0" max="2000" value="1000" step="1" data-box-setting>
+          <span id="clip-size-y-label" class="num"></span></label>
+        <label class="slider" data-tip="Where the height window sits along the box (only matters once it's smaller than the box).">
+          <span class="axis-name muted">at</span>
+          <input id="clip-pos-y" type="range" min="0" max="1000" value="500" step="1" data-box-setting>
+          <span id="clip-pos-y-label" class="num"></span></label>
+        <label class="slider" data-tip="Depth of the box along z: 0 is a cross-section, the middle is the whole box, and past the middle stretches it up to twice as wide (for viewing only: neurons spread out but keep their size)."><span class="axis-name">Depth</span>
+          <input id="clip-size-z" type="range" min="0" max="2000" value="1000" step="1" data-box-setting>
+          <span id="clip-size-z-label" class="num"></span></label>
+        <label class="slider" data-tip="Where the depth window sits along the box (only matters once it's smaller than the box).">
+          <span class="axis-name muted">at</span>
+          <input id="clip-pos-z" type="range" min="0" max="1000" value="500" step="1" data-box-setting>
+          <span id="clip-pos-z-label" class="num"></span></label>
+        <button id="clip-reset" data-tip="Back to the whole box.">Whole box</button>
+      </div>
+    </details>
+    <details class="section" id="custom-panel">
+      <summary data-tip="Pick nodes by name to draw your own connections and/or show only those nodes. 1 name: that node's connections. 2 names: a line between the pair with its distance. 3 or more: lines between all of them, making a shape.">Custom connections</summary>
+      <div class="section-body">
+    <div id="cc-body">
+      <div class="cc-entry">
+        <input id="cc-input" type="text" list="node-ids" placeholder="e.g. HB2, L1, L0 row 5, col 3" autocomplete="off"
+          aria-label="Node name" data-tip="Type a node name and press Enter to add it to the selected group. 1 name = its connections, 2 = a pair, 3+ = a shape.">
+        <button id="cc-add" data-tip="Add this node to the selected group.">Add</button>
+      </div>
+      <div id="cc-error" role="alert"></div>
+      <div id="cc-groups"></div>
+      <div class="cc-row">
+        <button id="cc-new-group" data-tip="Start another group. Each group gets its own colour, so you can compare several at once.">New group</button>
+        <button id="cc-clear" data-tip="Remove every group and go back to the full network.">Clear all</button>
+      </div>
+      <label data-tip="What the groups show: only their lines, only their nodes (every other node is hidden), or both.">Show
+        <select id="cc-show">
+          <option value="both" selected>Lines + nodes</option>
+          <option value="lines">Lines only</option>
+          <option value="nodes">Nodes only</option>
+        </select>
+      </label>
+      <label data-tip="Line colour. Group colour: each group in its own colour. Strict: red while the two nodes move apart, blue while they move closer. Dynamic: shifts toward red or blue by how fast they're moving.">Colour
+        <select id="cc-colour">
+          <option value="off" selected>Group colour</option>
+          <option value="strict">Apart / closer (strict)</option>
+          <option value="dynamic">Apart / closer (dynamic)</option>
+        </select>
+      </label>
+      <label class="check" data-tip="Show the distance between the two nodes in the middle of each pair and shape line.">
+        <input id="cc-distances" type="checkbox" checked> Distances
+      </label>
+    </div>
+      </div>
+    </details>
+
+    <details class="section" id="hide-panel">
+      <summary data-tip="Hide nodes, or show only them. Type one or more, separated by commas, and press Enter. A node: HB2 (or an answer by its digit: 7). A layer: L2, or a range: L1-3 (layers count from 0, as in the node names). A row or column of a layer: L2 row 0, L2 col 3 (rows count from the bottom, columns from the left, both from 0). A row or column in every layer: row 0, col 3. Whole kinds: output (the answer row), exposed, hidden. Click a pick to switch it off; x removes it. Hidden nodes take their connections and names with them.">Nodes</summary>
+      <div class="section-body">
+    <div id="hn-body">
+      <div class="cc-entry">
+        <input id="hn-input" type="text" list="node-ids" placeholder="e.g. HB2, L2, L1 row 0, output" autocomplete="off"
+          aria-label="Nodes to hide" data-tip="Hide nodes, or show only them. Type one or more, separated by commas, and press Enter. A node: HB2 (or an answer by its digit: 7). A layer: L2, or a range: L1-3 (layers count from 0, as in the node names). A row or column of a layer: L2 row 0, L2 col 3 (rows count from the bottom, columns from the left, both from 0). A row or column in every layer: row 0, col 3. Whole kinds: output (the answer row), exposed, hidden. Click a pick to switch it off; x removes it. Hidden nodes take their connections and names with them.">
+        <button id="hn-add" data-tip="Add these picks.">Add</button>
+      </div>
+      <div id="hn-error" role="alert"></div>
+      <div id="hn-picks" class="chips"></div>
+      <label data-tip="Hide these: the picked nodes disappear. Show only these: every other node disappears.">Mode
+        <select id="hn-mode">
+          <option value="hide" selected>Hide these</option>
+          <option value="only">Show only these</option>
+        </select>
+      </label>
+      <div class="cc-row">
+        <button id="hn-clear" data-tip="Remove every pick and show all nodes again.">Clear all</button>
+      </div>
+      <div class="vs-section" data-tip="Give nodes a colour of your own. Type one pick or several separated by commas (they become one group with one colour), the same way as above: a node (HB2), a layer (L2), a range (L1-3), a row or column of a layer (L2 row 0, L2 col 3), a row or column in every layer (row 0, col 3), or a kind (output, exposed, hidden). Pick the colour, then Add. Later entries win where they overlap. Click a swatch to change its colour, a chip to switch it off, x to remove it. Firing and gold / orchid rewiring colours still show on top while those are on.">Colours</div>
+      <div class="cc-entry">
+        <input id="nc-input" type="text" list="node-ids" placeholder="e.g. L0 row 5, HB2, L1-2" autocomplete="off"
+          aria-label="Nodes to colour" data-tip="Give nodes a colour of your own. Type one pick or several separated by commas (they become one group with one colour), the same way as above: a node (HB2), a layer (L2), a range (L1-3), a row or column of a layer (L2 row 0, L2 col 3), a row or column in every layer (row 0, col 3), or a kind (output, exposed, hidden). Pick the colour, then Add. Later entries win where they overlap. Click a swatch to change its colour, a chip to switch it off, x to remove it. Firing and gold / orchid rewiring colours still show on top while those are on.">
+        <input id="nc-color" type="color" class="swatch" value="#ff8a3d" aria-label="Colour" data-tip="The colour for the next entry.">
+        <button id="nc-add" data-tip="Colour these nodes.">Add</button>
+      </div>
+      <div id="nc-error" role="alert"></div>
+      <div id="nc-entries" class="chips"></div>
+      <div class="cc-row">
+        <button id="nc-clear" data-tip="Remove every colour: all nodes back to their usual colours.">Clear colours</button>
+      </div>
+    </div>
+      </div>
+    </details>
+    <details class="section" id="vs-panel">
+      <summary data-tip="Design the network and its space, then build a new run from it. Opens with the current run's setup.">Build network</summary>
+      <div class="section-body">
+    <div id="vs-body">
+      <div class="vs-section">Layers</div>
+      <div class="vs-quick">
+        <label data-tip="Exposed layers: the first one takes in the image, the last one feeds the output row. With 3 or more, the extra exposed layers follow the first, as in the original code.">Exposed
+          <input id="vs-exposed" type="number" min="1" max="6" value="2" aria-label="Exposed layers"> of
+          <input id="vs-exposed-rows" type="number" min="1" max="60" value="5" aria-label="Exposed rows"> ×
+          <input id="vs-exposed-cols" type="number" min="1" max="60" value="5" aria-label="Exposed columns">
+        </label>
+        <label data-tip="Hidden layers: the layers in between, where the network does its internal work.">Hidden
+          <input id="vs-hidden" type="number" min="0" max="10" value="3" aria-label="Hidden layers"> of
+          <input id="vs-hidden-rows" type="number" min="1" max="60" value="6" aria-label="Hidden rows"> ×
+          <input id="vs-hidden-cols" type="number" min="1" max="60" value="6" aria-label="Hidden columns">
+        </label>
+        <button id="vs-apply" data-tip="Rebuild the layer list below from these counts and sizes. You can then fine-tune any single layer.">Set layers</button>
+      </div>
+      <div id="vs-layers"></div>
+      <button id="vs-add-layer" data-tip="Add another layer at the end (just before the output row).">Add layer</button>
+      <label class="check" data-tip="The pinned answer row on the right wall. Its size comes from the dataset: MNIST has 10 answers, the digits 0-9.">
+        <input id="vs-outputs" type="checkbox" checked> Output row <span class="muted">10 · MNIST digits 0-9</span>
+      </label>
+
+      <div class="vs-section">Space</div>
+      <div class="muted vs-sub" data-tip="Size of the box the network lives in, along x (input to output), y (up) and z (across).">Size</div>
+      <label class="slider vs-slider" data-tip="Size of the box the network lives in, along x (input to output)."><span class="axis-name">x</span>
+        <input id="vs-bx" type="range" min="100" max="5000" step="50" value="1000" aria-label="x">
+        <span id="vs-bx-label" class="num">1000</span></label>
+      <label class="slider vs-slider" data-tip="Size of the box the network lives in, along y (up)."><span class="axis-name">y</span>
+        <input id="vs-by" type="range" min="100" max="5000" step="50" value="1000" aria-label="y">
+        <span id="vs-by-label" class="num">1000</span></label>
+      <label class="slider vs-slider" data-tip="Size of the box the network lives in, along z (across)."><span class="axis-name">z</span>
+        <input id="vs-bz" type="range" min="100" max="5000" step="50" value="1000" aria-label="z">
+        <span id="vs-bz-label" class="num">1000</span></label>
+      <div class="muted vs-sub" data-tip="Gap between the walls and the outermost nodes on each axis.">Padding</div>
+      <label class="slider vs-slider" data-tip="Gap between the walls and the outermost nodes along x. Layers spread evenly across what's left, so smaller padding means more space between nodes."><span class="axis-name">x</span>
+        <input id="vs-px" type="range" min="0" max="2000" step="10" value="200" aria-label="x">
+        <span id="vs-px-label" class="num">200</span></label>
+      <label class="slider vs-slider" data-tip="Gap between the walls and the outermost nodes along y. Layers spread evenly across what's left, so smaller padding means more space between nodes."><span class="axis-name">y</span>
+        <input id="vs-py" type="range" min="0" max="2000" step="10" value="200" aria-label="y">
+        <span id="vs-py-label" class="num">200</span></label>
+      <label class="slider vs-slider" data-tip="Gap between the walls and the outermost nodes along z. Layers spread evenly across what's left, so smaller padding means more space between nodes."><span class="axis-name">z</span>
+        <input id="vs-pz" type="range" min="0" max="2000" step="10" value="200" aria-label="z">
+        <span id="vs-pz-label" class="num">200</span></label>
+      <div id="vs-spacing" class="muted" data-tip="Resulting distance between neighbouring layers, and between neighbouring nodes in the largest layer."></div>
+
+      <div class="vs-section">Simulation</div>
+      <label data-tip="Lifelike: real-neuron behaviour (mV voltages, after-dip, refractory period, synaptic currents, adaptation, distance delays, 80/20 excitatory/inhibitory). Simple spiking: all-or-none neurons with just a threshold. Smooth: the ordinary relu network.">Neurons
+        <select id="vs-neuron"><option value="realistic">Lifelike</option><option value="spiking">Simple spiking</option><option value="smooth">Smooth (relu)</option></select>
+      </label>
+      <label data-tip="What the network learns from. Quick test: every training image (40,000 handwritten digits), one pass, about a minute. Full training: every image, three passes, about four minutes. One digit: a single image learned over and over, quick to watch a network lock onto one answer.">Training
+        <select id="vs-data">
+          <option value="test" selected>Quick test · all images, 1 pass</option>
+          <option value="full">Full training · all images, 3 passes</option>
+          <option value="digit">One digit · a single image</option>
+        </select>
+      </label>
+      <label id="vs-digit-row" data-tip="Which digit to learn: the first training image of that digit." hidden>Digit
+        <select id="vs-digit"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+      </label>
+      <label class="check" data-tip="Learn with gradient descent each frame. Off: weights and biases stay at their random start.">
+        <input id="vs-train" type="checkbox" checked> Learn
+      </label>
+      <label data-tip="How big each learning step is. Leave blank for the best setting: 0.003 (Adam) when learning all the images, 0.05 (plain gradient descent) for one digit.">Learning rate
+        <input id="vs-lr" type="number" min="0" max="10" step="0.001" placeholder="auto">
+      </label>
+      <label id="vs-frames-row" data-tip="Number of frames to simulate (one learning step and one physics step each). Learning all the images saves about 600 frames on its own." hidden>Frames
+        <input id="vs-frames" type="number" min="2" max="3000" step="50" value="600">
+      </label>
+      <label data-tip="Collision bounciness e: 0 = no bounce, 1 = perfectly elastic.">Bounciness
+        <input id="vs-restitution" type="number" min="0" max="1" step="0.05" value="0.8">
+      </label>
+      <label data-tip="Fraction of velocity lost each frame.">Drag
+        <input id="vs-drag" type="number" min="0" max="1" step="0.01" value="0.05">
+      </label>
+      <label data-tip="Starting wiring: the share of possible connections each neuron starts with (1 = fully connected). Nearby neurons are much likelier to be connected, like in the brain.">Starting wiring
+        <input id="vs-density" type="number" min="0.01" max="1" step="0.05" value="0.2">
+      </label>
+      <label class="check" data-tip="Rewiring, like real brains: neurons that fire grow new connections to nearby neurons in the previous, same or next layer, and connections that carry almost no signal are pruned (use it or lose it).">
+        <input id="vs-rewire" type="checkbox" checked> Rewire (grow + prune)
+      </label>
+      <label data-tip="Personal space: how hard every pair of nodes pushes apart, strongest up close. Stops the network collapsing into a ball so its shape can show what it's doing. 0 = off.">Personal space
+        <input id="vs-repulsion" type="number" min="0" step="500" value="3000">
+      </label>
+      <label data-tip="Distance at which a signal between two nodes is halved. 0 = distance doesn't weaken signals.">Signal falloff
+        <input id="vs-falloff" type="number" min="0" step="50" value="200">
+      </label>
+      <label data-tip="Random seed for the starting weights, biases and physics. Blank = a fresh random network every build; a number repeats a run exactly.">Seed
+        <input id="vs-seed" type="number" min="0" placeholder="random">
+      </label>
+      <label data-tip="Name of the new run (letters, numbers, - and _). Building with an existing name replaces that run.">Run name
+        <input id="vs-name" type="text" value="custom" maxlength="40" autocomplete="off">
+      </label>
+      <div id="vs-summary" class="muted" data-tip="Size of the network these settings build."></div>
+      <button id="vs-build" class="primary" data-tip="Build this network from a fresh random start, simulate it, and open the new run here.">Build &amp; run</button>
+      <div id="vs-status" role="status"></div>
+    </div>
+      </div>
+    </details>
+  </aside>
+
+  <aside id="dashboard" class="side">
+    <div class="card" id="result-card" data-tip="The network's answer at this frame: the digit it picks, how sure it is, and whether that's the right digit. When learning the whole data set this is the image on the wall (the first of the batch), and below is how far through the training it is.">
+      <div class="card-label">Answer</div>
+      <div class="result"><span id="result-digit">–</span><span id="result-detail"></span></div>
+      <span id="training-readout" class="muted"></span>
+    </div>
+    <div class="card" data-tip="How likely the network thinks each digit is at this frame (softmax). The true digit is outlined.">
+      <div class="card-label">Probabilities</div>
+      <canvas id="chart-probs" height="90"></canvas>
+    </div>
+    <div class="card" data-tip="Cross-entropy loss over the whole run (log scale); the white line marks the current frame. Violet: the training images (whole data set: the average over the batches learned since the last frame). Cyan: held-out images the network never trains on, tested every few frames. Training falling while held-out stays high = memorising, not generalising.">
+      <div class="card-head"><span class="card-label">Loss</span><span class="card-value" id="chart-loss-value"></span></div>
+      <canvas id="chart-loss" height="56"></canvas>
+    </div>
+    <div class="card" data-tip="Share of answers that are right. Violet: the training images (whole data set: over the batches since the last frame; one image: right or wrong, averaged over the last 20 frames). Cyan: the held-out images. The dashed line is chance (10%, guessing).">
+      <div class="card-head"><span class="card-label">Accuracy</span><span class="card-value" id="chart-accuracy-value"></span></div>
+      <canvas id="chart-accuracy" height="56"></canvas>
+    </div>
+    <div class="card" data-tip="How much probability the network gives the right digit on the training images, on average (0 to 100%). Accuracy only says right or wrong; this shows how sure it is.">
+      <div class="card-head"><span class="card-label">Confidence</span><span class="card-value" id="chart-confidence-value"></span></div>
+      <canvas id="chart-confidence" height="56"></canvas>
+    </div>
+    <div class="card" data-tip="Size of the gradient at each learning step (all weights and biases together, log scale). Big = the network is changing a lot; settling low = it has stopped finding much to fix.">
+      <div class="card-head"><span class="card-label">Gradient size</span><span class="card-value" id="chart-grad-value"></span></div>
+      <canvas id="chart-grad" height="56"></canvas>
+    </div>
+    <div class="card" data-tip="Overall size of all connection weights (their L2 norm). Steady growth is normal; a blow-up means unstable learning.">
+      <div class="card-head"><span class="card-label">Weight size</span><span class="card-value" id="chart-weights-value"></span></div>
+      <canvas id="chart-weights" height="56"></canvas>
+    </div>
+    <div class="card" data-tip="How many connections exist over the run (rewiring grows and prunes them); the line marks the current frame.">
+      <div class="card-head"><span class="card-label">Connections</span><span class="card-value" id="chart-edges-value"></span></div>
+      <canvas id="chart-edges" height="70"></canvas>
+      <span id="physics-readout" class="muted" data-tip="The run so far, up to the current frame: collisions (and how many since the previous frame), connections made by collisions, and how many connections exist now with how many have been grown and pruned."></span>
+    </div>
+    <div class="card" data-tip="What every colour on screen means right now. It changes as you switch views on and off.">
+      <div class="card-label">Colour key</div>
+      <div id="colour-key"></div>
+    </div>
+    <div class="card" id="confusion-card" data-tip="Which answers the network mixes up. Each row is the right answer, each column the answer the network gave, and each cell the share of that row's images (%). The diagonal (green) is right; everything off it (red) is a mistake, so a bright red cell names a pair it confuses. Held-out images at the latest check up to this frame; older runs that never saved one use the training images shown so far.">
+      <div class="card-head"><span class="card-label">Confusion matrix</span><span class="card-value" id="confusion-value"></span></div>
+      <canvas id="chart-confusion" height="240"></canvas>
+      <span id="confusion-note" class="muted"></span>
+    </div>
+  </aside>
+
+  <footer id="controls">
+    <button id="play" class="play" data-tip="Play or pause the run. Shortcut: Space.">Pause</button>
+    <button id="direction" class="direction" data-tip="Which way the run plays: forwards (start to end) or backwards (end to start, watching training unwind). Shortcut: B.">▶ Forward</button>
+    <div id="timeline">
+      <div id="range-band"></div>
+      <div id="range-in" class="range-handle" data-tip="Start of the part you want to watch: drag it. Playback (forwards or backwards) loops between the two handles; nothing is cut from the run."></div>
+      <div id="range-out" class="range-handle" data-tip="End of the part you want to watch: drag it. Playback loops between the two handles."></div>
+      <input id="frame" type="range" min="0" max="0" value="0" step="1" aria-label="Frame" data-tip="Timeline. Drag to jump to any frame of the run; dragging pauses playback.">
+    </div>
+    <button id="range-reset" hidden data-tip="Watch the whole run again (moves both handles back to the ends).">Full run</button>
+    <span id="frame-label" class="num" data-tip="Current frame / last frame.">0 / 0</span>
+    <div id="speed-picker" class="menu">
+      <button id="speed-btn" data-tip="Playback speed. 1× plays 30 recorded frames per second; up to 10,000× for long training runs (fast speeds skip frames between screen updates).">1×</button>
+      <div id="speed-menu" class="speed-menu" hidden></div>
+    </div>
+    <label class="field" hidden><select id="speed">
+        <option value="0.0001">0.0001×</option>
+        <option value="0.001">0.001×</option>
+        <option value="0.01">0.01×</option>
+        <option value="0.1">0.1×</option>
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="10">10×</option>
+        <option value="100">100×</option>
+        <option value="1000">1,000×</option>
+        <option value="10000">10,000×</option>
+      </select></label>
+  </footer>
+
+  <datalist id="node-ids"></datalist>
+
+  <div id="tooltip" role="tooltip"></div>
+  <div id="message"></div>
+  <script type="module" src="js/tooltips.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
