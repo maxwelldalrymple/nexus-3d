@@ -2,8 +2,8 @@
 
 <p align="center">
   <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="NEXUS-3D demo: highlights of the viewer" width="960"></a>
-  <br><sub><b>Highlights.</b> <a href="docs/demo.mp4">Watch the complete tour in 1080p</a> (10 min 19 s):<br>
-  0:00 Runs and boxes · 1:16 Camera · 2:14 Playback · 2:57 Charts · 3:19 View · 3:56 Links and firing · 4:31 Rewiring and physics · 5:39 Slice · 6:06 Nodes and colours · 7:05 Groups · 8:11 Build and train a network · 9:35 Layouts and tooltips</sub>
+  <br><sub><b>Highlights.</b> <a href="docs/demo.mp4">Watch the complete tour in 1080p</a> (5 min 18 s, at 2x speed):<br>
+  0:00 Runs and boxes · 0:37 Camera · 1:07 Playback · 1:28 Charts · 1:39 View · 1:58 Links and firing · 2:15 Rewiring and physics · 2:53 Slice · 3:07 Nodes and colours · 3:37 Groups · 4:09 Build and train a network · 4:51 Layouts and tooltips</sub>
 </p>
 
 **NEXUS-3D** (**N**etwork **EX**plorer for **U**nified **S**patial models, in 3D) is a 3D browser viewer for neural networks whose neurons live and move in space (formerly the

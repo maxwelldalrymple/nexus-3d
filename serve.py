@@ -8,7 +8,7 @@ The viewer reads recorded runs from <SPARC>/runs/ (served here at /runs/). The V
 new run: POST /api/run with a JSON network + simulation setup starts `python -m sparc.run ...` inside the SPARC
 checkout (its .venv if it has one) and returns a job id; GET /api/run/<id> reports progress.
 
-Saved layouts (the viewer's boxes, their runs and every setting, the camera) live as JSON files in layouts/:
+Saved layouts (the viewer's boxes, their runs, every setting and place in time) live as JSON files in layouts/:
 GET /api/layouts lists them, GET /api/layouts/<file> opens one, POST /api/layouts saves {name, layout},
 DELETE /api/layouts/<file> removes one.
 Everything is checked against fixed limits and passed as an argument list (never through a shell),

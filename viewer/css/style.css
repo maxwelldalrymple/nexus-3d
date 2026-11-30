@@ -386,6 +386,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 #vs-body { display: flex; flex-direction: column; gap: 7px; }
 #vs-body label { justify-content: space-between; }
 #vs-body label.check { justify-content: flex-start; }
+#vs-body > label > select { min-width: 0; max-width: 100%; flex: 0 1 auto; text-overflow: ellipsis; } /* long choices stay inside the panel */
 #vs-body input[type=number] { width: 64px; padding: 3px 6px; }
 #vs-body input[type=text] { width: 120px; padding: 3px 6px; }
 .vs-quick label input[type=number] { width: 44px; }

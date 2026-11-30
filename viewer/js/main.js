@@ -284,6 +284,15 @@ function clearRun() {
     boxLabel.dispose();
     boxLabel = null;
   }
+  const axes = group.userData.axes;
+  if (axes) { // the X, Y, Z marker at the corner: the next run makes its own
+    group.remove(axes);
+    for (const part of axes.children) {
+      if (part.dispose) part.dispose(); // a letter
+      else { part.geometry.dispose(); part.material.dispose(); } // a line
+    }
+    group.userData.axes = null;
+  }
   custom?.dispose();
   custom = null;
   arrows?.dispose();
@@ -1240,7 +1249,7 @@ el("range-reset").addEventListener("click", () => {
   showRange();
 });
 window.addEventListener("keydown", (ev) => {
-  if (ev.target.matches?.("select, input[type=text], textarea")) return; // typing, not shortcuts
+  if (ev.target.matches?.("select, input[type=text], input[type=number], textarea")) return; // typing, not shortcuts
   if (ev.code === "Escape") return setFocus(false);
   if (ev.code === "Space") {
     // play / pause the selected box, wherever you are; a focused button would also "click" on Space and undo it
@@ -1791,7 +1800,7 @@ document.addEventListener("pointerdown", (ev) => { // a click anywhere else clos
   if (!ev.target.closest("#settings-menu")) el("settings-panel").hidden = true;
 });
 
-// ---------- saved layouts: every box, its run and settings, where it is in time, and the camera ----------
+// ---------- saved layouts: every box, its run and settings, and where it is in time ----------
 
 let runNames = [];
 
@@ -1883,7 +1892,7 @@ async function refreshLayouts() {
       info.querySelector("span").textContent = `${l.boxes} box${l.boxes === 1 ? "" : "es"} · ${when}`;
       const load = document.createElement("button");
       load.textContent = "Load";
-      load.dataset.tip = "Open this layout: its boxes, runs, settings, moments in time and camera view.";
+      load.dataset.tip = "Open this layout: its boxes, runs, settings and moments in time, in the standard view.";
       load.addEventListener("click", async () => {
         layoutStatus(`Loading ${l.name}…`);
         await applyLayout(await (await fetch(`/api/layouts/${encodeURIComponent(l.file)}`)).json());

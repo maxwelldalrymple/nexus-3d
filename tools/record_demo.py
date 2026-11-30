@@ -1,7 +1,7 @@
 """Record the README demo (docs/demo.mp4, 1080p): a captioned tour of everything in docs/DEMO-CHECKLIST.md.
 
     uv run --with playwright python tools/record_demo.py WORKDIR [--sparc ../SPARC] [--only runs,camera]
-    uv run --with playwright python tools/record_demo.py WORKDIR --join      # chapters -> WORKDIR/demo.mp4
+    uv run --with playwright python tools/record_demo.py WORKDIR --join      # chapters -> WORKDIR/demo.mp4, at 2x speed
 
 Works on a scratch copy of the viewer and of SPARC (runs linked in), so building a network and saving a layout leave
 nothing behind. Each chapter is its own take, encoded as soon as it ends (WORKDIR/<chapter>.mp4), with a log of when
@@ -25,6 +25,7 @@ ap.add_argument("work", type=Path)
 ap.add_argument("--sparc", type=Path, default=Path(__file__).resolve().parents[2] / "SPARC")
 ap.add_argument("--only", default="")
 ap.add_argument("--join", action="store_true")
+ap.add_argument("--speed", type=float, default=2.0, help="how much faster the joined video plays")
 ap.add_argument("--port", type=int, default=8791)
 A = ap.parse_args()
 HERE = Path(__file__).resolve().parents[1]
@@ -84,7 +85,6 @@ OVERLAY = r"""
   addEventListener('mousedown', e=>{c.classList.add('down'); c.classList.toggle('right', e.button===2||e.shiftKey);}, true);
   addEventListener('mouseup', ()=>c.classList.remove('down'), true);
   addEventListener('contextmenu', e=>e.preventDefault(), true);
-  for (const i of document.querySelectorAll('input[type=number]')) i.addEventListener('keydown', e=>e.stopPropagation());
 }
 """
 # read-only window into the page's scene, so the script knows where boxes and "+" ghosts are on screen
@@ -189,7 +189,7 @@ class Take:
     def loc(self, sel): return self.pg.locator(sel).first
 
     def centre(self, sel):
-        self.loc(sel).scroll_into_view_if_needed(timeout=4000); self.ev("() => { for (const e of document.querySelectorAll('#sidebar, #sidebar *')) if (e.scrollLeft) e.scrollLeft = 0; }"); b = self.loc(sel).bounding_box()
+        self.loc(sel).scroll_into_view_if_needed(timeout=4000); b = self.loc(sel).bounding_box()
         return b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
 
     def click(self, sel, after=0.35, sec=0.4):
@@ -541,7 +541,8 @@ if A.join:
     names = [c for c in CH if (WORK / f"{c}.mp4").exists()]
     if len(names) < len(CH): sys.exit(f"missing chapters: {set(CH) - set(names)}")
     (WORK / "join.txt").write_text("".join(f"file '{c}.mp4'\n" for c in names))
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "join.txt", "-c", "copy", "-movflags", "+faststart", "demo.mp4"], cwd=WORK, check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "join.txt", "-vf", f"setpts=PTS/{A.speed:g},fps=60",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "demo.mp4"], cwd=WORK, check=True)
     sys.exit(0)
 v, s = stage()
 server = subprocess.Popen([str(s / ".venv/bin/python"), "serve.py", "--port", str(A.port), "--sparc", str(s)], cwd=v, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
