@@ -1,11 +1,9 @@
 # NEXUS-3D
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="NEXUS-3D demo: highlights of every feature" width="960"></a>
-  <br><sub><b>Highlights of every feature.</b> <a href="docs/demo.mp4">Watch the full 3½-minute tour in 1080p</a>:
-  the space and camera, playback and timeline, connections, firing tick by tick, rewiring, force arrows and collisions,
-  the View panel, slicing, hiding and colouring nodes, custom connection groups, building and training a network,
-  and Layouts with two runs side by side.</sub>
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="NEXUS-3D demo: highlights of the viewer" width="960"></a>
+  <br><sub><b>Highlights.</b> <a href="docs/demo.mp4">Watch the complete tour in 1080p</a> (10 min 19 s):<br>
+  0:00 Runs and boxes · 1:16 Camera · 2:14 Playback · 2:57 Charts · 3:19 View · 3:56 Links and firing · 4:31 Rewiring and physics · 5:39 Slice · 6:06 Nodes and colours · 7:05 Groups · 8:11 Build and train a network · 9:35 Layouts and tooltips</sub>
 </p>
 
 **NEXUS-3D** (**N**etwork **EX**plorer for **U**nified **S**patial models, in 3D) is a 3D browser viewer for neural networks whose neurons live and move in space (formerly the
@@ -50,9 +48,9 @@ viewer/
   index.html        the page: panels, controls, tooltips (data-tip), three.js import map
   css/style.css     all styling
   js/               the app: main.js plus one module per feature (table below)
-layouts/            saved layouts (JSON): boxes, their runs, every setting, the camera
+layouts/            saved layouts (JSON): boxes, their runs, every setting, the place in time
 docs/DESIGN.md      design notes: why three.js, the panel layout and colours, the Vector space panel
-docs/demo.mp4, demo.gif   the demo video at the top of this README
+docs/demo.mp4, demo.gif   the demo video at the top of this README; DEMO-CHECKLIST.md lists what it must show
 tools/record_demo.py, make_gif.py   re-record that demo (scripted tour, Playwright + Chrome) and cut the GIF (ffmpeg)
 tests/              pytest tests for the server (request checking, layouts, path mapping)
 .claude/skills/     the SKILLS.md playbook as a Claude Code skill
@@ -87,8 +85,8 @@ tests/              pytest tests for the server (request checking, layouts, path
 - **Learning runs.** The readout shows the loss and the network's current pick (✓ when right). With Output
   nodes on, each output glows and grows with its probability.
 - **Collisions** (K). Shows a flash at each impact.
-- **Rewiring.** N shows new links (white, fading), P pruned links (red, fading), and G gold/violet nodes (gold
-  is growing, violet lost a connection).
+- **Rewiring.** N shows new links (white, fading), P pruned links (orchid, fading), and G gold/orchid nodes
+  (gold is growing, orchid lost a connection).
 - **Vector space panel** (left). Set the exposed and hidden layers (rows x columns), the output row, the box
   size and padding (shown live), and the simulation settings. Then "Build & run" asks SPARC to build a fresh
   random network and opens it.
@@ -99,7 +97,8 @@ tests/              pytest tests for the server (request checking, layouts, path
 
   Each group has its own colour. "Colour" can show nodes moving apart (red) or closer (blue), and groups are
   remembered in the browser.
-- **Layouts.** Save the boxes, their runs, every setting and the camera under a name, then reopen it later.
+- **Layouts.** Save the boxes, their runs, every setting and the place in time under a name, then reopen it later
+  (it opens in the standard view).
   Layouts are files in `layouts/`.
 
 ## The run format (what SPARC writes, what the viewer reads)
